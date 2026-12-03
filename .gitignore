@@ -35,3 +35,6 @@ playwright/.cache/
 **/target/
 *.class
 /.idea
+
+# Locally installed agent skills (reproducible from skills-lock.json)
+.agents/skills/
