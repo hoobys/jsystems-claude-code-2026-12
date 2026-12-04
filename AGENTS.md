@@ -28,6 +28,10 @@ course-materials/    Notes, scripts, examples, research
 
 **Do not read `course-materials/` on your own.** It holds teaching examples from this and earlier courses: sample PRDs, ADRs, prompts and agent instructions. They are not requirements or conventions for this app. Do not browse, search or index it during normal work; open a file there only when the user names it or asks for course material. Start from `course-materials/COURSE-GUIDE.md` when the user asks for course material or invokes the `course-coach` skill.
 
+**Exception: `course-materials/exercise-data/` is the application's read-only data source** (`schema.sql`, `csv/`, the `load-sqlite.mjs` loader and the product cards in `kb/`), as specified in `docs/ADR/003-database.md` and `docs/ADR/005-knowledge-base.md`. Application code, scripts, tests and agents may read it; nobody modifies it.
+
+**Device photos for uploads in tests and manual QA:** use only the real photos in `assets/example-images/` and follow the rules in its README.
+
 ---
 
 **`README.md` is the participant entry page.** Do not add an update-notes section, changelog or "what's new" list to its top before the course has started. During the course the trainer adds update notes there; add them only when the trainer asks.
@@ -45,7 +49,7 @@ course-materials/    Notes, scripts, examples, research
 
 ### Looking up tool and library facts
 1. For CLI syntax (`gh`, `glab`, `codex`, build tools), run the tool's built-in help first: `<tool> --help` or `<tool> <command> --help`.
-2. For library and framework APIs, use current documentation through Context7 (`resolve-library-id`, then `query-docs`) and match it to the installed package version in the lockfile; major versions differ.
+2. For library and framework APIs, use current documentation through Context7: the `npx ctx7` CLI (`library <name> "<question>"`, then `docs <id> "<question>"`) or the Context7 MCP (`resolve-library-id`, then `query-docs`). Match it to the installed package version in the lockfile; major versions differ.
 3. Search the web last, and prefer the vendor's official pages.
 
 ### TDD Rules
@@ -86,9 +90,11 @@ Verify only the scope relevant to your change. If the change affects runtime beh
 **Test Strategy:**
 | Type | Mocks | Who |
 |---|---|---|
-| Unit | All deps | be/fe-dev |
-| Integration | Only external LLM API | be-dev |
+| Unit | All deps (pure logic; response-mapping tests use responses captured from real calls) | be/fe-dev |
+| Integration | NOTHING: real database, real LLM and decision-model endpoints | be-dev |
 | E2E | NOTHING (real stack) | qa-engineer |
+
+Every test that involves an LLM or the decision model calls the real endpoint. The application has one test command that runs all layers against real endpoints, has no fake, stub or replay mode, and fails immediately when the API key is missing instead of skipping (`docs/ADR/000-main-architecture.md`, D-07).
 
 **Verification:** For runtime changes, start the real application and finish with Manual QA. Record compilation/build, test execution and startup as separate checks, including discovery counts and skips. A successful build or E2E run alone does not establish that the app works. Documentation-only changes use diff, link and consistency checks and do not require application startup. Fix errors and warnings introduced by the change; report pre-existing failures without hiding them.
 

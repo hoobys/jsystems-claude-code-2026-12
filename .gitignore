@@ -19,6 +19,11 @@ playwright-report/
 test-results/
 playwright/.cache/
 
+# Application runtime data (SQLite file and uploaded photos) and raw eval results
+app/data/*
+!app/data/.gitkeep
+app/eval/results/
+
 # Local Codex history, credentials and runtime state; keep shared config and rules.
 .codex/auth.json
 .codex/sessions/
@@ -30,8 +35,17 @@ playwright/.cache/
 .codex/tmp/
 .codex/*.sqlite*
 
-# Private agent briefs and Java build artifacts
+# Private agent briefs and Java build artifacts. Briefs of an active implementation plan
+# live in docs/.agent-briefs/ and are committed; worker logs never are.
 .agent-briefs/
+!docs/.agent-briefs/
+.agent-logs/
 **/target/
 *.class
 /.idea
+
+# Locally installed agent skills (reproducible from skills-lock.json)
+.agents/skills/
+
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
